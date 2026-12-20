@@ -1,26 +1,39 @@
 """Asynchronous REST adapter for the ontology studio."""
 import asyncio
-import sqlite3
+import logging
+import httpx
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request, Header
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
-from . import service, store, intelligence, semantic
+from . import service, store, intelligence, semantic, config, database
+from sqlalchemy.exc import IntegrityError
+from .middleware import StudioMiddleware
+from .telemetry import configure
+from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
 from .catalog import registry
 from .models import Dataset, Scenario, RunRequest, Review, OntologyType, OntologyRelation
 from pydantic import BaseModel, Field
 
 @asynccontextmanager
 async def lifespan(app):
-    await asyncio.to_thread(service.seed)
+    configure()
+    config.validate()
+    if not config.production() and config.database_url().startswith("sqlite:"):
+        await asyncio.to_thread(database.migrate)
+    await asyncio.to_thread(database.check_schema)
+    if config.auth_mode()=="dev" and not config.production():
+        await asyncio.to_thread(service.seed)
     stop = asyncio.Event()
-    task = asyncio.create_task(service.worker(stop))
+    task = asyncio.create_task(service.worker(stop)) if config.embedded_worker() else None
     yield
     stop.set()
-    await task
+    if task: await task
 
-app = FastAPI(title="Enterprise Ontology AI Studio",version="1.0.0",lifespan=lifespan)
+app = FastAPI(title="Enterprise Ontology AI Studio",version="2.0.0",lifespan=lifespan,
+              docs_url=None,redoc_url=None)
+app.add_middleware(StudioMiddleware)
 WEB = Path(__file__).resolve().parent.parent / "web"
 app.mount("/assets",StaticFiles(directory=WEB),name="assets")
 
@@ -32,7 +45,7 @@ async def missing(request, exc):
 async def invalid(request, exc):
     return JSONResponse({"detail":str(exc)},status_code=422)
 
-@app.exception_handler(sqlite3.IntegrityError)
+@app.exception_handler(IntegrityError)
 async def conflict(request, exc):
     return JSONResponse({"detail":"Identifier already exists"},status_code=409)
 
@@ -83,8 +96,8 @@ async def runs():
     return await asyncio.to_thread(store.recent)
 
 @app.post("/api/v1/runs",status_code=202)
-async def start(body: RunRequest):
-    return {"id":await asyncio.to_thread(service.submit,body),"status":"queued"}
+async def start(body: RunRequest, idempotency_key: str | None=Header(None, max_length=100)):
+    return {"id":await asyncio.to_thread(service.submit,body,idempotency_key),"status":"queued"}
 
 @app.get("/api/v1/runs/{id}")
 async def read_run(id: str):
@@ -92,17 +105,17 @@ async def read_run(id: str):
     if result is None: raise KeyError("Run not found")
     return result
 
-def save_review(id, entity_id, body):
+def save_review(id, entity_id, body, actor):
     run = store.run(id)
     if not run or not run["result"]: raise KeyError("Completed run not found")
     if not any(f["entity_id"]==entity_id for f in run["result"]["findings"]):
         raise KeyError("Finding not found")
-    store.review(id,entity_id,body.decision,body.reason)
+    store.review(id,entity_id,body.decision,body.reason,actor)
     return {"status":"saved"}
 
 @app.put("/api/v1/runs/{id}/reviews/{entity_id}")
-async def review(id: str, entity_id: str, body: Review):
-    return await asyncio.to_thread(save_review,id,entity_id,body)
+async def review(id: str, entity_id: str, body: Review, request: Request):
+    return await asyncio.to_thread(save_review,id,entity_id,body,request.state.principal.subject)
 
 @app.get("/api/v1/datasets/{id}/schema-graph")
 async def schema_graph(id: str):
@@ -114,7 +127,7 @@ class SearchRequest(BaseModel):
 
 @app.get("/api/v1/capabilities")
 async def capabilities():
-    return intelligence.CAPABILITIES
+    return {**intelligence.CAPABILITIES,"llm_drafting":proposals.enabled()}
 
 @app.post("/api/v1/scenario-suggestions")
 async def suggestions(body: SearchRequest):
@@ -147,3 +160,65 @@ async def add_type(body: OntologyType):
 @app.post("/api/v1/ontology/relations",status_code=201)
 async def add_relation(body: OntologyRelation):
     return await asyncio.to_thread(service.register_relation,body)
+
+@app.get("/api/v1/auth/config")
+async def auth_config():
+    return config.public_auth()
+
+@app.get("/api/v1/ready")
+async def ready():
+    await asyncio.to_thread(database.check_schema)
+    return {"status":"ready"}
+
+@app.get("/metrics",include_in_schema=False)
+async def metrics():
+    from fastapi.responses import Response
+    return Response(generate_latest(),media_type=CONTENT_TYPE_LATEST)
+
+@app.post("/api/v1/workspace/bootstrap",status_code=201)
+async def bootstrap():
+    await asyncio.to_thread(service.seed)
+    return {"status":"initialized","dataset_id":"marsh-synthetic"}
+
+@app.get("/docs",include_in_schema=False)
+async def docs():
+    return FileResponse(WEB/"docs.html")
+
+from . import imports, proposals
+from .models import ImportRequest, ProposalRequest
+
+@app.post("/api/v1/imports/tabular",status_code=201)
+async def import_tabular(body: ImportRequest):
+    dataset=await asyncio.to_thread(imports.convert,body)
+    return await asyncio.to_thread(service.register_dataset,dataset)
+
+@app.post("/api/v1/scenario-proposals")
+async def draft_scenario(body: ProposalRequest):
+    if not proposals.enabled(): raise HTTPException(503,"LLM drafting is not configured")
+    try:
+        return await asyncio.to_thread(proposals.propose,body.requirement)
+    except (httpx.HTTPError,KeyError,IndexError,TypeError,RuntimeError):
+        raise HTTPException(502,"Model service unavailable or invalid response")
+
+@app.get("/api/v1/audit")
+async def audit(offset: int=Query(0,ge=0),limit: int=Query(50,ge=1,le=200)):
+    return await asyncio.to_thread(store.audit_page,offset,limit)
+
+from . import knowledge
+from .models import KnowledgeDocument, KnowledgeQuery
+
+@app.post("/api/v1/knowledge/documents",status_code=201)
+async def add_document(body: KnowledgeDocument):
+    return await asyncio.to_thread(knowledge.ingest,body)
+
+@app.post("/api/v1/knowledge/search")
+async def search_documents(body: KnowledgeQuery):
+    return await asyncio.to_thread(knowledge.search,body.query,body.limit)
+
+@app.post("/api/v1/knowledge/answer")
+async def answer_documents(body: KnowledgeQuery):
+    if not proposals.enabled(): raise HTTPException(503,"Model service is not configured")
+    try:
+        return await asyncio.to_thread(knowledge.answer,body.query,body.limit)
+    except (httpx.HTTPError,KeyError,IndexError,TypeError,RuntimeError):
+        raise HTTPException(502,"Model service unavailable or invalid response")

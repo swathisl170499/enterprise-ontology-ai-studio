@@ -1,0 +1,80 @@
+# Apply after provisioning PostgreSQL roles, TLS ingress and the studio-runtime Secret.
+# Replace the image reference with a pinned image digest from your registry.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: studio-config
+data:
+  STUDIO_ENV: production
+  STUDIO_AUTH_MODE: oidc
+  STUDIO_EMBEDDED_WORKER: "false"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ontology-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: ontology-api}
+  template:
+    metadata:
+      labels: {app: ontology-api}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: api
+          image: registry.example.com/ontology-studio:2.0.0
+          ports: [{containerPort: 8000}]
+          envFrom:
+            - configMapRef: {name: studio-config}
+            - secretRef: {name: studio-runtime}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: "250m", memory: "512Mi"}
+            limits: {cpu: "2", memory: "2Gi"}
+          readinessProbe:
+            httpGet: {path: /api/v1/ready, port: 8000}
+          livenessProbe:
+            httpGet: {path: /api/v1/health, port: 8000}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ontology-api
+spec:
+  selector: {app: ontology-api}
+  ports: [{port: 80, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ontology-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: ontology-worker}
+  template:
+    metadata:
+      labels: {app: ontology-worker}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 1000}
+      containers:
+        - name: worker
+          image: registry.example.com/ontology-studio:2.0.0
+          command: ["python","-m","studio.worker"]
+          envFrom:
+            - configMapRef: {name: studio-config}
+            - secretRef: {name: studio-runtime}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: "250m", memory: "512Mi"}
+            limits: {cpu: "2", memory: "2Gi"}

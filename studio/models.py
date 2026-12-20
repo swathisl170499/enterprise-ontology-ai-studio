@@ -68,3 +68,27 @@ class OntologyRelation(Model):
     name: str = Field(pattern=r"^[a-z][A-Za-z0-9]{0,39}$")
     source: str
     target: str
+
+class ImportRequest(Model):
+    id: str = Field(pattern=r"^[a-z0-9-]{1,60}$")
+    name: str = Field(min_length=1,max_length=80)
+    format: Literal["csv","xlsx"]
+    content_base64: str = Field(max_length=7_000_000)
+    entity_type: str
+    id_column: str
+    label_column: str
+    mapping: dict[str,str]
+
+class ProposalRequest(Model):
+    requirement: str = Field(min_length=10,max_length=2000)
+
+class KnowledgeDocument(Model):
+    id: str = Field(pattern=r"^[a-z0-9-]{1,60}$")
+    title: str = Field(min_length=1,max_length=160)
+    source: str = Field(min_length=1,max_length=200)
+    format: Literal["text","pdf"]
+    content: str = Field(min_length=1,max_length=7_000_000)
+
+class KnowledgeQuery(Model):
+    query: str = Field(min_length=3,max_length=500)
+    limit: int = Field(default=5,ge=1,le=10)

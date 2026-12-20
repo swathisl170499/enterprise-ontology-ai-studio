@@ -1,25 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" role="img" aria-label="Ontology AI Studio architecture">
-<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#77769b"/></marker></defs>
-<rect width="920" height="440" rx="18" fill="#f5f5fa"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="450" viewBox="0 0 900 450" role="img" aria-label="Studio v2 deployment architecture">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#7975a1"/></marker></defs>
+<rect width="900" height="450" rx="18" fill="#f5f5fa"/>
 <g font-family="system-ui,sans-serif" fill="#22233b">
-<text x="26" y="36" font-size="22" font-weight="700">Ontology AI Studio architecture</text>
-<g fill="#fff" stroke="#c9c8de"><rect x="28" y="75" width="175" height="62" rx="12"/><rect x="246" y="75" width="175" height="62" rx="12"/>
-<rect x="464" y="75" width="190" height="62" rx="12"/><rect x="697" y="75" width="195" height="62" rx="12"/>
-<rect x="28" y="195" width="175" height="62" rx="12"/><rect x="246" y="195" width="175" height="62" rx="12"/>
-<rect x="464" y="195" width="190" height="62" rx="12"/><rect x="697" y="195" width="195" height="62" rx="12"/>
-<rect x="246" y="326" width="175" height="62" rx="12"/><rect x="464" y="326" width="190" height="62" rx="12"/><rect x="697" y="326" width="195" height="62" rx="12"/></g>
-<g font-size="15" text-anchor="middle">
-<text x="115" y="111">Studio UI</text><text x="333" y="111">Async REST API</text>
-<text x="559" y="101">Ontology registry</text><text x="559" y="121">and datasets</text>
-<text x="794" y="111">Run queue</text><text x="115" y="231">Template search</text>
-<text x="333" y="231">Semantic exports</text><text x="559" y="231">Background worker</text>
-<text x="794" y="221">Rules and</text><text x="794" y="241">ML scoring</text>
-<text x="333" y="362">Review events</text><text x="559" y="362">SQLite storage</text>
-<text x="794" y="362">Finding evidence</text></g>
-<g stroke="#77769b" stroke-width="1.8" fill="none" marker-end="url(#a)">
-<path d="M203 106H246"/><path d="M421 106H464"/><path d="M421 93V58H794V75"/>
-<path d="M333 137V165H115V195"/><path d="M333 137V195"/>
-<path d="M794 137V160H559V195"/><path d="M654 226H697"/>
-<path d="M794 257V326"/><path d="M697 357H654"/><path d="M464 357H421"/>
-<path d="M559 137V195"/><path d="M559 257V326"/></g>
-</g></svg>
+<text x="25" y="35" font-size="22" font-weight="700">Ontology AI Studio · v2</text>
+<g stroke="#c6c4df" stroke-dasharray="5 4" fill="none"><rect x="15" y="52" width="870" height="98" rx="12"/>
+<rect x="15" y="160" width="870" height="135" rx="12"/><rect x="15" y="305" width="870" height="130" rx="12"/></g>
+<g font-size="12" fill="#6d7087"><text x="28" y="69">Identity and interface</text><text x="28" y="178">Application services</text><text x="28" y="323">Protected persistence</text></g>
+<g fill="#fff" stroke="#bdb9dc"><rect x="40" y="82" width="180" height="50" rx="10"/><rect x="255" y="82" width="180" height="50" rx="10"/>
+<rect x="40" y="195" width="180" height="66" rx="10"/><rect x="255" y="195" width="180" height="66" rx="10"/>
+<rect x="470" y="195" width="180" height="66" rx="10"/><rect x="685" y="195" width="180" height="66" rx="10"/>
+<rect x="40" y="340" width="180" height="65" rx="10"/><rect x="255" y="340" width="180" height="65" rx="10"/>
+<rect x="470" y="340" width="180" height="65" rx="10"/><rect x="685" y="340" width="180" height="65" rx="10"/></g>
+<g font-size="15" text-anchor="middle"><text x="130" y="112">Studio UI</text><text x="345" y="112">OIDC provider</text>
+<text x="130" y="222">Async REST API</text><text x="130" y="242">JWT / RBAC</text>
+<text x="345" y="222">Knowledge</text><text x="345" y="242">Retrieval / AI</text>
+<text x="560" y="222">Queue workers</text><text x="560" y="242">Leases / retries</text>
+<text x="775" y="222">Rules and ML</text><text x="775" y="242">Evidence</text>
+<text x="130" y="377">Tenant records</text><text x="345" y="377">Documents</text>
+<text x="560" y="377">Job queue</text><text x="775" y="377">Audit / reviews</text></g>
+<g stroke="#7975a1" stroke-width="1.8" fill="none" marker-end="url(#a)"><path d="M220 106H255"/>
+<path d="M130 132V195"/><path d="M220 228H255"/><path d="M435 228H470"/><path d="M650 228H685"/>
+<path d="M130 261V340"/><path d="M345 261V340"/><path d="M560 261V340"/><path d="M775 261V340"/>
+</g></g></svg>

@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio API explorer</title><link rel="stylesheet" href="/assets/style.css"></head>
+<body><main><div class="page-head"><div><div class="eyebrow">Developer workspace</div><h1>REST API explorer</h1>
+<p class="sub">Inspect the OpenAPI contract and send requests.</p></div><a class="secondary" href="/">Back to studio</a></div>
+<section class="card stack"><label class="label">Endpoint</label><select id="endpoint"></select>
+<label class="label">Request path</label><input id="path" type="text">
+<label class="label">JSON body</label><textarea id="body" rows="8">{}</textarea>
+<div class="toolbar"><button id="send" class="primary">Send request</button><button id="auth-action" class="secondary" hidden>Sign in</button></div>
+<pre id="output" class="codebox">Select an endpoint.</pre></section></main>
+<script type="module" src="/assets/docs.js"></script></body></html>

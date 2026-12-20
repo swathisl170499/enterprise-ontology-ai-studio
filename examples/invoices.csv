@@ -1,0 +1,4 @@
+id,label,amount,order_variance,duplicate_count
+INV-DEMO-001,Office services invoice,1240,0.02,1
+INV-DEMO-002,Facilities invoice,8460,0.14,2
+INV-DEMO-003,Travel services invoice,920,0.01,1

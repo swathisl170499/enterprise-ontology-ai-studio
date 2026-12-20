@@ -1,0 +1,24 @@
+# Run once before the API deployment. studio-migration contains the migration DATABASE_URL
+# and STUDIO_APP_ROLE. studio-runtime contains the OIDC configuration.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ontology-migration-v2
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext: {runAsNonRoot: true, runAsUser: 1000}
+      containers:
+        - name: migrate
+          image: registry.example.com/ontology-studio:2.0.0
+          command: ["python","-m","studio.migrate"]
+          envFrom:
+            - configMapRef: {name: studio-config}
+            - secretRef: {name: studio-runtime}
+            - secretRef: {name: studio-migration}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}

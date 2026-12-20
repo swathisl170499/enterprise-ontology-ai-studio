@@ -1,0 +1,8 @@
+Synthetic claims review policy
+
+A claim whose requested amount exceeds the linked policy limit must be reviewed
+by a claims specialist. Claims with two or more missing supporting documents
+should be routed for documentation review. A model anomaly score is a review
+signal and must not determine claim acceptance or payment.
+
+This fictional policy is provided only for demonstrating evidence retrieval.

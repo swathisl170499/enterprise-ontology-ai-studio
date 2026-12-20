@@ -1,16 +1,13 @@
 flowchart TB
-  UI["Studio web UI"] --> API["Async REST API"]
-  API --> REG["Ontology and scenario registry"]
-  API --> DATA["Validated datasets"]
-  API --> QUEUE["Run queue"]
-  QUEUE --> WORKER["Background worker"]
-  WORKER --> RULES["Rule evaluation"]
-  WORKER --> ML["Isolation Forest"]
-  RULES --> EVIDENCE["Finding evidence"]
-  ML --> EVIDENCE
-  EVIDENCE --> DB["SQLite results and review events"]
-  REG --> DB
-  DATA --> DB
-  API --> SEARCH["TF-IDF template search"]
-  API --> EXPORT["OWL, SHACL and PROV exports"]
-  DB --> UI
+  UI["Studio UI"] --> IDP["OIDC identity provider"]
+  UI --> API["FastAPI with JWT and RBAC"]
+  API --> DB["PostgreSQL with tenant RLS"]
+  API --> QUEUE["Leased job queue"]
+  QUEUE --> WORKER["Independent workers"]
+  WORKER --> ENGINE["Rules and ML scoring"]
+  ENGINE --> DB
+  API --> KB["Knowledge retrieval"]
+  KB --> DB
+  API --> LLM["Approved optional model"]
+  API --> AUDIT["Append-only audit"]
+  AUDIT --> DB

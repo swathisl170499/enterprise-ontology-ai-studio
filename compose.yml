@@ -1,14 +1,50 @@
 services:
-  studio:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: studio
+      POSTGRES_USER: studio_migrator
+      POSTGRES_PASSWORD: local-studio-migrator
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./deploy/init-dev.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+    healthcheck:
+      test: ["CMD","pg_isready","-U","studio_migrator","-d","studio"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  migrate:
+    build: .
+    command: ["python","-m","studio.migrate"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://studio_migrator:local-studio-migrator@postgres:5432/studio
+      STUDIO_APP_ROLE: studio_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
     build: .
     ports:
       - "127.0.0.1:8000:8000"
-    volumes:
-      - studio-data:/data
+    environment: &runtime
+      DATABASE_URL: postgresql+psycopg://studio_app:local-studio-app@postgres:5432/studio
+      STUDIO_ENV: development
+      STUDIO_AUTH_MODE: dev
+      STUDIO_EMBEDDED_WORKER: "false"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
-      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready')"]
       interval: 15s
       timeout: 5s
       retries: 5
+  worker:
+    build: .
+    command: ["python","-m","studio.worker"]
+    environment: *runtime
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 volumes:
-  studio-data:
+  pg-data:

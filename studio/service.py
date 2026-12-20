@@ -1,7 +1,10 @@
 """Application services shared by the API and worker."""
 import asyncio
 import logging
-from . import store
+import hashlib
+from sqlalchemy.exc import OperationalError
+import threading
+from . import store, security
 from .catalog import validate_dataset, validate_scenario, registry
 from .data import generate, catalog
 from .engine import execute
@@ -10,17 +13,22 @@ from .models import Dataset, Scenario
 log = logging.getLogger(__name__)
 
 def seed():
-    store.init()
     entities, relations, _ = generate()
     dataset = Dataset(id="marsh-synthetic", name="Synthetic enterprise dataset", entities=entities, relations=relations)
     store.put("datasets",dataset.id,dataset.model_dump(),ignore=True)
     for scenario in catalog():
         store.put("scenarios",scenario.id,scenario.model_dump(),ignore=True)
     # Stable example run makes the dashboard useful on first launch.
-    if not store.run("demo-claims-v1"):
+    tid = security.tenant()
+    rid = "demo-claims-" + hashlib.sha256(tid.encode()).hexdigest()[:16]
+    if not store.run(rid):
         result = execute(catalog()[0],dataset)
-        store.enqueue("claims-review",dataset.id,"demo-claims-v1")
-        store.finish("demo-claims-v1",result)
+        try:
+            store.enqueue("claims-review",dataset.id,rid)
+        except Exception:
+            if store.run(rid): return
+            raise
+        store.finish(rid,result)
 
 def get_dataset(id):
     value = store.get("datasets",id)
@@ -42,20 +50,38 @@ def register_scenario(scenario):
     store.put("scenarios",scenario.id,scenario.model_dump())
     return scenario.model_dump()
 
-def submit(request):
+def submit(request,idempotency_key=None):
     get_scenario(request.scenario_id)
     get_dataset(request.dataset_id)
-    return store.enqueue(request.scenario_id,request.dataset_id)
+    return store.enqueue(request.scenario_id,request.dataset_id,idempotency_key=idempotency_key)
 
 def process_one():
     job = store.claim()
     if not job: return False
+    if job.get("skipped"): return True
+    context = security.tenant_context.set(job["tenant"])
+    stop = threading.Event()
+    def heartbeat():
+        while not stop.wait(30):
+            try:
+                if not store.renew(job): return
+            except Exception:
+                log.exception("Lease renewal failed")
+    pulse = threading.Thread(target=heartbeat,daemon=True)
+    pulse.start()
     try:
         result = execute(get_scenario(job["scenario_id"]),get_dataset(job["dataset_id"]),registry())
-        store.finish(job["id"],result)
+        store.finish(job["id"],result,job=job)
+    except (OperationalError,TimeoutError):
+        log.exception("Transient run failure: %s",job["id"])
+        store.retry(job)
     except Exception:
-        log.exception("Run failed: %s",job["id"])
-        store.finish(job["id"],error="Execution failed; check server logs.")
+        log.error("Run failed: %s",job["id"])
+        store.finish(job["id"],error="Execution failed; check server logs.",job=job)
+    finally:
+        stop.set()
+        pulse.join(timeout=2)
+        security.tenant_context.reset(context)
     return True
 
 async def worker(stop):

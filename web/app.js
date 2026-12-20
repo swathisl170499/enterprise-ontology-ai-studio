@@ -1,17 +1,20 @@
+import {initAuth,accessToken} from './auth.js';
 const main = document.querySelector('#main');
 const state = {view:'overview', scenarios:[], datasets:[], ontology:{types:{},relations:{}},
   dataset:'marsh-synthetic', scenario:'claims-review', overview:null, graph:null, latest:null, capabilities:null,
   type:'Claim', focus:null, run:null, offset:0};
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const names = {overview:'Overview',ontology:'Ontology explorer',scenarios:'Scenario studio',runs:'Run history',detail:'Run details'};
+const names = {overview:'Overview',ontology:'Ontology explorer',scenarios:'Scenario studio',runs:'Run history',knowledge:'Knowledge library',detail:'Run details'};
 let toastTimer;
 function toast(message) {
   const el=document.querySelector('#toast');el.textContent=message;el.classList.add('visible');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),3500);
 }
 async function api(path, options={}) {
-  const response=await fetch('/api/v1'+path,{...options,headers:{'Content-Type':'application/json',...options.headers}});
+  const token=accessToken();
+  const response=await fetch('/api/v1'+path,{...options,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...options.headers}});
+  if(response.status===401){sessionStorage.removeItem('studio.access');const auth=document.querySelector('#auth-action');if(auth)auth.textContent='Sign in';throw Error('Sign in to continue, or sign in again if your session expired.')} 
   const data=await response.json();
   if(!response.ok) throw Error(typeof data.detail==='string'?data.detail:JSON.stringify(data.detail));
   return data;
@@ -29,10 +32,16 @@ function navigate(view) {
   render().catch(fail);
 }
 async function refresh() {
-  const [overview,scenarios,datasets,ontology,graph]=await Promise.all([
-    api('/overview?dataset_id='+encodeURIComponent(state.dataset)),api('/scenarios'),api('/datasets'),api('/ontology'),api('/datasets/'+state.dataset+'/schema-graph')]);
-  Object.assign(state,{overview,scenarios,datasets,ontology,graph});
-  state.capabilities=await api('/capabilities');
+  const [datasets,scenarios,ontology,capabilities]=await Promise.all([
+    api('/datasets'),api('/scenarios'),api('/ontology'),api('/capabilities')]);
+  Object.assign(state,{datasets,scenarios,ontology,capabilities});
+  if(!datasets.length){state.empty=true;return}
+  state.empty=false;
+  if(!datasets.some(d=>d.id===state.dataset))state.dataset=datasets[0].id;
+  if(!scenarios.some(s=>s.id===state.scenario))state.scenario=scenarios[0]?.id;
+  const [overview,graph]=await Promise.all([
+    api('/overview?dataset_id='+encodeURIComponent(state.dataset)),api('/datasets/'+state.dataset+'/schema-graph')]);
+  Object.assign(state,{overview,graph});
   state.latest=overview.latest_run?await api('/runs/'+overview.latest_run.id):null;
 }
 const positions={Policy:[18,36],Claim:[265,36],BusinessUnit:[555,36],Invoice:[265,139],
@@ -118,6 +127,7 @@ async function explorer() {
   const neighbors=graph?.edges.filter(e=>e.source===focus||e.target===focus)||[];
   return head('Semantic registry','Ontology explorer','Inspect entity attributes and traverse their source relationships.',
     `<div class="toolbar">${button('Extend ontology','ontology-create','secondary','plus')}
+    ${button('Import CSV / Excel','tabular','secondary','database')}
     <label class="secondary"> ${icon('plus')} Import dataset<input id="dataset-file" type="file" accept=".json,application/json" hidden></label></div>`)+
     `<div class="card"><div class="toolbar"><label class="label">Dataset</label><select id="dataset-select">
     ${state.datasets.map(d=>`<option value="${esc(d.id)}" ${d.id===state.dataset?'selected':''}>${esc(d.name)}</option>`).join('')}</select>
@@ -138,7 +148,7 @@ async function explorer() {
 }
 function scenarios() {
   return head('Configuration','Scenario studio','Configure reusable rules and model features for each business use case.',
-    `<div class="toolbar">${button('Find template','search','secondary','spark')}${button('Create scenario','create','primary','plus')}</div>`)+
+    `<div class="toolbar">${button('Find template','search','secondary','spark')}${state.capabilities.llm_drafting?button('Draft with AI','draft','secondary','spark'):''}${button('Create scenario','create','primary','plus')}</div>`)+
     `<div class="tiles">${state.scenarios.map(s=>`<section class="card tile"><div class="panel-icon">${icon('layers')}</div>
     ${pill(s.entity_type)}<h2 class="section-gap">${esc(s.name)}</h2><p class="sub">${esc(s.description)}</p><hr class="divider">
     <div class="label">Model features</div><p class="muted">${esc(s.feature_fields.join(', '))}</p>
@@ -157,6 +167,18 @@ async function runs() {
     <td>${pill(r.status,r.status==='completed'?'good':r.status==='failed'?'high':'')}</td><td>${esc(new Date(r.created).toLocaleString())}</td>
     <td><button class="row-action" data-open-run="${esc(r.id)}">Inspect →</button></td></tr>`).join('')}</tbody></table></div></section>`;
 }
+function knowledgeView(){
+  return head('Evidence retrieval','Knowledge library','Search tenant-scoped text and PDF evidence with source citations.')+
+    `<div class="detail-grid"><section class="card"><h2>Search evidence</h2>
+    <form id="knowledge-search" class="stack section-gap"><input name="query" type="text" required minlength="3" placeholder="Search policy or process text">
+    <button class="primary">Search</button>
+    ${state.capabilities.llm_drafting?'<button type="button" class="secondary" id="knowledge-answer">Ask configured AI</button>':''}</form><div id="knowledge-results" class="stack section-gap"></div></section>
+    <section class="card"><h2>Add a document</h2><form id="knowledge-add" class="stack section-gap">
+    <input name="id" type="text" required placeholder="Document ID, e.g. policy-1">
+    <input name="title" type="text" required placeholder="Document title">
+    <input name="source" type="text" required placeholder="Source reference">
+    <input name="file" type="file" accept=".txt,.pdf" required><button class="secondary">Ingest document</button></form></section></div>`;
+}
 function runDetail() {
   const r=state.run;
   if(!r)return '<div class="empty">Run unavailable.</div>';
@@ -171,13 +193,54 @@ function runDetail() {
 }
 async function render() {
   const view=state.view;
+  if(state.empty){
+    main.innerHTML=head('Workspace setup','Initialize your workspace','An administrator can load synthetic examples to explore the studio.',
+      button('Load sample workspace','bootstrap','primary','plus'));
+    return;
+  }
   let html;
   if(view==='overview')html=overview();
   else if(view==='ontology')html=await explorer();
   else if(view==='scenarios')html=scenarios();
   else if(view==='runs')html=await runs();
+  else if(view==='knowledge')html=knowledgeView();
   else html=runDetail();
-  if(state.view===view)main.innerHTML=html;
+  if(state.view===view){
+    main.innerHTML=html;
+    const search=main.querySelector('#knowledge-search'), add=main.querySelector('#knowledge-add');
+    if(search)search.onsubmit=async e=>{
+      e.preventDefault();try{
+        const result=await post('/knowledge/search',{query:new FormData(search).get('query'),limit:5});
+        main.querySelector('#knowledge-results').innerHTML=result.map(r=>`<article class="card">
+          <h3>${esc(r.title)}</h3><p class="sub">${esc(r.citation)} · ${esc(r.source)} · ${r.score}</p>
+          <p>${esc(r.text)}</p></article>`).join('')||'<p class="sub">No matching evidence.</p>';
+      }catch(err){fail(err)}
+    };
+    const answer=main.querySelector('#knowledge-answer');
+    if(answer)answer.onclick=async()=>{
+      if(!search.reportValidity())return;
+      answer.disabled=true;
+      try{
+        const result=await post('/knowledge/answer',{query:new FormData(search).get('query'),limit:5});
+        main.querySelector('#knowledge-results').innerHTML=`<article class="card"><h3>AI answer</h3>
+          <p>${esc(result.answer)}</p><p class="sub">Citations: ${esc(result.citations.join(', '))}</p>
+          ${(result.sources||[]).map(source=>`<details><summary>${esc(source.title)} · ${esc(source.citation)}</summary>
+          <p>${esc(source.text)}</p></details>`).join('')}</article>`;
+      }catch(err){fail(err)}finally{answer.disabled=false}
+    };
+    if(add)add.onsubmit=async e=>{
+      e.preventDefault();const d=new FormData(add), file=d.get('file');
+      if(file.size>5*1024*1024)return toast('File exceeds 5 MiB');
+      try{
+        const pdf=file.name.toLowerCase().endsWith('.pdf');let content;
+        if(pdf){const bytes=new Uint8Array(await file.arrayBuffer());let binary='';
+          for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));content=btoa(binary)}
+        else content=await file.text();
+        await post('/knowledge/documents',{id:d.get('id'),title:d.get('title'),source:d.get('source'),
+          format:pdf?'pdf':'text',content});add.reset();toast('Document indexed');
+      }catch(err){fail(err)}
+    };
+  }
 }
 async function openRun(id,reviewId) {
   state.run=await api('/runs/'+id);navigate('detail');
@@ -207,6 +270,54 @@ function reviewModal(id) {
     e.preventDefault();const form=new FormData(e.target);
     try{await api('/runs/'+r.id+'/reviews/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify(Object.fromEntries(form))});
       back.remove();toast('Review saved');if(state.view==='detail')await openRun(r.id);}
+    catch(err){fail(err)}
+  };
+}
+function importModal(){
+  const types=Object.keys(state.ontology.types);
+  const back=modal(`<div class="eyebrow">Source mapping</div><h2>Import tabular data</h2>
+    <form><label class="label">Dataset ID</label><input name="id" type="text" required placeholder="claims-apac">
+    <label class="label">Dataset name</label><input name="name" type="text" required>
+    <label class="label">Entity type</label><select name="type">${types.map(t=>`<option>${esc(t)}</option>`).join('')}</select>
+    <label class="label">CSV or Excel file</label><input name="file" type="file" accept=".csv,.xlsx" required>
+    <label class="label">Source ID column</label><input name="idColumn" type="text" required value="id">
+    <label class="label">Source label column</label><input name="labelColumn" type="text" required value="label">
+    <label class="label">Field mappings</label><div id="mappings"></div>
+    <div class="modal-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary">Import</button></div></form>`);
+  const form=back.querySelector('form'), target=back.querySelector('#mappings');
+  function draw(){target.innerHTML=Object.keys(state.ontology.types[form.type.value]).map(f=>
+    `<label class="label">${esc(f)} ← source column</label><input type="text" name="map-${esc(f)}" value="${esc(f)}" required>`).join('')}
+  form.type.onchange=draw;draw();
+  form.onsubmit=async e=>{
+    e.preventDefault();const d=new FormData(form), file=d.get('file');
+    if(file.size>5*1024*1024)return toast('File exceeds 5 MiB');
+    const format=file.name.toLowerCase().endsWith('.xlsx')?'xlsx':'csv';
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    const mapping=Object.fromEntries(Object.keys(state.ontology.types[d.get('type')]).map(f=>[f,d.get('map-'+f)]));
+    try{
+      await post('/imports/tabular',{id:d.get('id'),name:d.get('name'),format,content_base64:btoa(binary),
+        entity_type:d.get('type'),id_column:d.get('idColumn'),label_column:d.get('labelColumn'),mapping});
+      state.dataset=d.get('id');state.focus=null;state.offset=0;back.remove();await refresh();await render();toast('Dataset imported');
+    }catch(err){fail(err)}
+  };
+}
+function draftModal(){
+  const back=modal(`<div class="eyebrow">AI-assisted drafting</div><h2>Draft a scenario</h2>
+    <p class="sub">Send a business requirement to the configured model. Review the draft before saving.</p>
+    <form><label class="label">Requirement</label><textarea name="requirement" minlength="10" maxlength="2000" required></textarea>
+    <label class="label">Proposed configuration</label><textarea name="draft" rows="10" placeholder="Generate a draft first"></textarea>
+    <div class="modal-actions"><button type="button" class="secondary" id="generate-draft">Generate</button>
+    <button class="primary">Save reviewed draft</button></div></form>`);
+  const form=back.querySelector('form');
+  back.querySelector('#generate-draft').onclick=async e=>{
+    e.target.disabled=true;
+    try{const result=await post('/scenario-proposals',{requirement:form.requirement.value});
+      form.draft.value=JSON.stringify(result,null,2)}
+    catch(err){fail(err)}finally{e.target.disabled=false}
+  };
+  form.onsubmit=async e=>{
+    e.preventDefault();try{await post('/scenarios',JSON.parse(form.draft.value));back.remove();await refresh();navigate('scenarios');toast('Scenario saved')}
     catch(err){fail(err)}
   };
 }
@@ -332,6 +443,12 @@ document.addEventListener('click',async e=>{
     if(b.dataset.selectScenario){state.scenario=b.dataset.selectScenario;return navigate('overview')}
     if(b.dataset.action==='explore')return navigate('ontology');
     if(b.dataset.action==='history')return navigate('runs');
+    if(b.dataset.action==='bootstrap'){
+      b.disabled=true;try{await post('/workspace/bootstrap',{});await refresh();navigate('overview');toast('Sample workspace initialized')}
+      finally{b.disabled=false}return;
+    }
+    if(b.dataset.action==='tabular')return importModal();
+    if(b.dataset.action==='draft')return draftModal();
     if(b.dataset.action==='ontology-create')return ontologyModal();
     if(b.dataset.action==='search')return searchModal();
     if(b.dataset.action==='create')return newScenarioModal();
@@ -354,4 +471,4 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')document.querySelector('.modal-back')?.remove();
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('.graph-node')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
 });
-refresh().then(render).catch(e=>{main.innerHTML='<div class="empty">Unable to load workspace. Check the API connection.</div>';fail(e)});
+initAuth().then(refresh).then(render).catch(e=>{main.innerHTML='<div class="empty">Sign in to access your workspace.</div>';fail(e)});
