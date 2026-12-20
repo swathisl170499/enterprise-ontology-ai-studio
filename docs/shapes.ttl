@@ -1,0 +1,14 @@
+@prefix st: <urn:studio:ontology:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+st:ClaimShape a sh:NodeShape ; sh:targetClass st:Claim ; sh:property [ sh:path st:amount ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ; sh:minInclusive 0 ] ; sh:property [ sh:path st:limit_ratio ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ; sh:minInclusive 0 ] ; sh:property [ sh:path st:missing_documents ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ; sh:minInclusive 0 ] ; sh:property [ sh:path st:region ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ; sh:property [ sh:path st:coveredBy ; sh:class st:Policy ; sh:maxCount 1 ] ; sh:property [ sh:path st:ownedBy ; sh:class st:BusinessUnit ] .
+st:PolicyShape a sh:NodeShape ; sh:targetClass st:Policy ; sh:property [ sh:path st:limit ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ; sh:minInclusive 0 ] .
+st:InvoiceShape a sh:NodeShape ; sh:targetClass st:Invoice ; sh:property [ sh:path st:amount ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ; sh:minInclusive 0 ] ; sh:property [ sh:path st:order_variance ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ; sh:minInclusive 0 ] ; sh:property [ sh:path st:duplicate_count ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ; sh:minInclusive 0 ] ; sh:property [ sh:path st:ownedBy ; sh:class st:BusinessUnit ] .
+st:ProjectShape a sh:NodeShape ; sh:targetClass st:Project ; sh:property [ sh:path st:budget ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ; sh:minInclusive 0 ] ; sh:property [ sh:path st:delay_days ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ; sh:minInclusive 0 ] ; sh:property [ sh:path st:dependency_count ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ; sh:minInclusive 0 ] ; sh:property [ sh:path st:ownedBy ; sh:class st:BusinessUnit ] ; sh:property [ sh:path st:dependsOn ; sh:class st:System ] .
+st:BusinessUnitShape a sh:NodeShape ; sh:targetClass st:BusinessUnit .
+st:SystemShape a sh:NodeShape ; sh:targetClass st:System .

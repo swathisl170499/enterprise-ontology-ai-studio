@@ -1,0 +1,16 @@
+flowchart TB
+  UI["Studio web UI"] --> API["Async REST API"]
+  API --> REG["Ontology and scenario registry"]
+  API --> DATA["Validated datasets"]
+  API --> QUEUE["Run queue"]
+  QUEUE --> WORKER["Background worker"]
+  WORKER --> RULES["Rule evaluation"]
+  WORKER --> ML["Isolation Forest"]
+  RULES --> EVIDENCE["Finding evidence"]
+  ML --> EVIDENCE
+  EVIDENCE --> DB["SQLite results and review events"]
+  REG --> DB
+  DATA --> DB
+  API --> SEARCH["TF-IDF template search"]
+  API --> EXPORT["OWL, SHACL and PROV exports"]
+  DB --> UI

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#191b32">
+<title>Ontology AI Studio</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+<symbol id="i-graph" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 11 7-5M8 13l7 5"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 10v8M3 8l9 5 9-5"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 4 16 4 16 0V5M4 12v6c0 4 16 4 16 0v-6"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6l8-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+</svg>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brandmark"><svg viewBox="0 0 40 40"><path d="m20 3 15 8.5v17L20 37 5 28.5v-17Z" fill="none" stroke="white" stroke-width="2.5"/><path d="m5 11.5 15 9 15-9M20 20.5V37M12 7l16 9" fill="none" stroke="white" stroke-width="2.2"/></svg></div><div><strong>Ontology</strong><span>AI Studio</span></div></div>
+  <div class="nav-caption">WORKSPACE</div>
+  <nav id="navigation">
+    <button data-view="overview" class="nav active"><svg><use href="#i-grid"/></svg> Overview</button>
+    <button data-view="ontology" class="nav"><svg><use href="#i-graph"/></svg> Ontology explorer</button>
+    <button data-view="scenarios" class="nav"><svg><use href="#i-layers"/></svg> Scenario studio</button>
+    <button data-view="runs" class="nav"><svg><use href="#i-clock"/></svg> Run history</button>
+  </nav>
+  <div class="nav-caption second">DEVELOPER</div>
+  <a class="nav" href="/docs" target="_blank" rel="noreferrer"><svg><use href="#i-code"/></svg> API reference <span class="external">↗</span></a>
+  <div class="sidebar-bottom"><div class="workspace-icon"><svg><use href="#i-cube"/></svg></div><div><strong>Demo workspace</strong><small>Synthetic environment</small></div></div>
+</aside>
+<div class="content">
+<header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></div><div class="top-status"><span class="dot"></span> Studio online</div></header>
+<main id="main" aria-live="polite"><div class="loading">Loading workspace…</div></main>
+</div>
+</div>
+<div id="toast" role="status"></div>
+<script type="module" src="/assets/app.js"></script>
+</body></html>

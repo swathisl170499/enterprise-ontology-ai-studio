@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" role="img" aria-label="Ontology AI Studio architecture">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#77769b"/></marker></defs>
+<rect width="920" height="440" rx="18" fill="#f5f5fa"/>
+<g font-family="system-ui,sans-serif" fill="#22233b">
+<text x="26" y="36" font-size="22" font-weight="700">Ontology AI Studio architecture</text>
+<g fill="#fff" stroke="#c9c8de"><rect x="28" y="75" width="175" height="62" rx="12"/><rect x="246" y="75" width="175" height="62" rx="12"/>
+<rect x="464" y="75" width="190" height="62" rx="12"/><rect x="697" y="75" width="195" height="62" rx="12"/>
+<rect x="28" y="195" width="175" height="62" rx="12"/><rect x="246" y="195" width="175" height="62" rx="12"/>
+<rect x="464" y="195" width="190" height="62" rx="12"/><rect x="697" y="195" width="195" height="62" rx="12"/>
+<rect x="246" y="326" width="175" height="62" rx="12"/><rect x="464" y="326" width="190" height="62" rx="12"/><rect x="697" y="326" width="195" height="62" rx="12"/></g>
+<g font-size="15" text-anchor="middle">
+<text x="115" y="111">Studio UI</text><text x="333" y="111">Async REST API</text>
+<text x="559" y="101">Ontology registry</text><text x="559" y="121">and datasets</text>
+<text x="794" y="111">Run queue</text><text x="115" y="231">Template search</text>
+<text x="333" y="231">Semantic exports</text><text x="559" y="231">Background worker</text>
+<text x="794" y="221">Rules and</text><text x="794" y="241">ML scoring</text>
+<text x="333" y="362">Review events</text><text x="559" y="362">SQLite storage</text>
+<text x="794" y="362">Finding evidence</text></g>
+<g stroke="#77769b" stroke-width="1.8" fill="none" marker-end="url(#a)">
+<path d="M203 106H246"/><path d="M421 106H464"/><path d="M421 93V58H794V75"/>
+<path d="M333 137V165H115V195"/><path d="M333 137V195"/>
+<path d="M794 137V160H559V195"/><path d="M654 226H697"/>
+<path d="M794 257V326"/><path d="M697 357H654"/><path d="M464 357H421"/>
+<path d="M559 137V195"/><path d="M559 257V326"/></g>
+</g></svg>

@@ -1,0 +1,199 @@
+{
+  "id": "sample-import",
+  "name": "Small enterprise sample",
+  "entities": [
+    {
+      "id": "BU-0",
+      "type": "BusinessUnit",
+      "label": "Commercial",
+      "attributes": {}
+    },
+    {
+      "id": "BU-1",
+      "type": "BusinessUnit",
+      "label": "Specialty",
+      "attributes": {}
+    },
+    {
+      "id": "POL-000",
+      "type": "Policy",
+      "label": "Policy 01",
+      "attributes": {
+        "limit": 107070.62
+      }
+    },
+    {
+      "id": "POL-001",
+      "type": "Policy",
+      "label": "Policy 02",
+      "attributes": {
+        "limit": 27366.35
+      }
+    },
+    {
+      "id": "CLM-0001",
+      "type": "Claim",
+      "label": "Claim 0001",
+      "attributes": {
+        "amount": 158599.34,
+        "limit_ratio": 1.4813,
+        "missing_documents": 2,
+        "region": "APAC"
+      }
+    },
+    {
+      "id": "CLM-0002",
+      "type": "Claim",
+      "label": "Claim 0002",
+      "attributes": {
+        "amount": 19132.45,
+        "limit_ratio": 0.6991,
+        "missing_documents": 0,
+        "region": "APAC"
+      }
+    },
+    {
+      "id": "INV-0001",
+      "type": "Invoice",
+      "label": "Invoice 0001",
+      "attributes": {
+        "amount": 15523.19,
+        "order_variance": 0.2543,
+        "duplicate_count": 2
+      }
+    },
+    {
+      "id": "SYS-0",
+      "type": "System",
+      "label": "Document service",
+      "attributes": {}
+    },
+    {
+      "id": "SYS-1",
+      "type": "System",
+      "label": "Identity service",
+      "attributes": {}
+    },
+    {
+      "id": "SYS-2",
+      "type": "System",
+      "label": "Data platform",
+      "attributes": {}
+    },
+    {
+      "id": "SYS-3",
+      "type": "System",
+      "label": "Workflow API",
+      "attributes": {}
+    },
+    {
+      "id": "SYS-4",
+      "type": "System",
+      "label": "Policy store",
+      "attributes": {}
+    },
+    {
+      "id": "SYS-5",
+      "type": "System",
+      "label": "Analytics service",
+      "attributes": {}
+    },
+    {
+      "id": "PRJ-001",
+      "type": "Project",
+      "label": "Transformation 01",
+      "attributes": {
+        "budget": 70883.89,
+        "delay_days": 49,
+        "dependency_count": 6
+      }
+    },
+    {
+      "id": "PRJ-002",
+      "type": "Project",
+      "label": "Transformation 02",
+      "attributes": {
+        "budget": 146719.84,
+        "delay_days": 12,
+        "dependency_count": 2
+      }
+    }
+  ],
+  "relations": [
+    {
+      "source": "CLM-0001",
+      "target": "POL-000",
+      "relation": "coveredBy"
+    },
+    {
+      "source": "CLM-0001",
+      "target": "BU-0",
+      "relation": "ownedBy"
+    },
+    {
+      "source": "CLM-0002",
+      "target": "POL-001",
+      "relation": "coveredBy"
+    },
+    {
+      "source": "CLM-0002",
+      "target": "BU-1",
+      "relation": "ownedBy"
+    },
+    {
+      "source": "INV-0001",
+      "target": "BU-0",
+      "relation": "ownedBy"
+    },
+    {
+      "source": "PRJ-001",
+      "target": "BU-0",
+      "relation": "ownedBy"
+    },
+    {
+      "source": "PRJ-001",
+      "target": "SYS-0",
+      "relation": "dependsOn"
+    },
+    {
+      "source": "PRJ-001",
+      "target": "SYS-1",
+      "relation": "dependsOn"
+    },
+    {
+      "source": "PRJ-001",
+      "target": "SYS-2",
+      "relation": "dependsOn"
+    },
+    {
+      "source": "PRJ-001",
+      "target": "SYS-3",
+      "relation": "dependsOn"
+    },
+    {
+      "source": "PRJ-001",
+      "target": "SYS-4",
+      "relation": "dependsOn"
+    },
+    {
+      "source": "PRJ-001",
+      "target": "SYS-5",
+      "relation": "dependsOn"
+    },
+    {
+      "source": "PRJ-002",
+      "target": "BU-1",
+      "relation": "ownedBy"
+    },
+    {
+      "source": "PRJ-002",
+      "target": "SYS-1",
+      "relation": "dependsOn"
+    },
+    {
+      "source": "PRJ-002",
+      "target": "SYS-2",
+      "relation": "dependsOn"
+    }
+  ]
+}

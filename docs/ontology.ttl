@@ -1,0 +1,28 @@
+@prefix st: <urn:studio:ontology:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:studio:ontology> a owl:Ontology .
+st:Claim a owl:Class .
+st:Policy a owl:Class .
+st:Invoice a owl:Class .
+st:Project a owl:Class .
+st:BusinessUnit a owl:Class .
+st:System a owl:Class .
+st:amount a owl:DatatypeProperty ; rdfs:range xsd:double .
+st:limit_ratio a owl:DatatypeProperty ; rdfs:range xsd:double .
+st:missing_documents a owl:DatatypeProperty ; rdfs:range xsd:double .
+st:region a owl:DatatypeProperty ; rdfs:range xsd:string .
+st:limit a owl:DatatypeProperty ; rdfs:range xsd:double .
+st:order_variance a owl:DatatypeProperty ; rdfs:range xsd:double .
+st:duplicate_count a owl:DatatypeProperty ; rdfs:range xsd:double .
+st:budget a owl:DatatypeProperty ; rdfs:range xsd:double .
+st:delay_days a owl:DatatypeProperty ; rdfs:range xsd:double .
+st:dependency_count a owl:DatatypeProperty ; rdfs:range xsd:double .
+st:coveredBy a owl:ObjectProperty ; rdfs:domain st:Claim ; rdfs:range st:Policy .
+st:ownedBy a owl:ObjectProperty ; rdfs:domain [ a owl:Class ; owl:unionOf ( st:Claim st:Invoice st:Project ) ] ; rdfs:range st:BusinessUnit .
+st:dependsOn a owl:ObjectProperty ; rdfs:domain st:Project ; rdfs:range st:System .
