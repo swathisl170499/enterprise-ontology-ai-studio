@@ -107,7 +107,7 @@ async function pipelineView({state,api,esc,head,stat}){
     card('Processing stages','Status for this dataset',
       stages.map(([name,status])=>`<div class="kv"><strong>${esc(name)}</strong><span>${esc(status)}</span></div>`).join('')+
       `<div class="toolbar section-gap">${action('pipeline-map','Open mapping workbench')}
-      ${action('pipeline-graph','Open lineage graph')}${p.latest_run?action('pipeline-run','Inspect latest run'):''}</div>`)+
+      ${action('pipeline-graph','Open lineage graph')}${p.latest_run?`<button class="secondary" data-open-run="${esc(p.latest_run.id)}">Inspect latest run</button>`:''}</div>`)+
     (p.model_version?card('Scoring version','Model used for the latest completed run.',`<p>${esc(p.model_version)}</p>`):'');
 }
 function checksView({esc,head}){
