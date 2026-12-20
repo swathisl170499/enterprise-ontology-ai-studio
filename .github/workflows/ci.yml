@@ -26,5 +26,5 @@ jobs:
       - run: python -m unittest discover -s tests -v
         env:
           STUDIO_TEST_POSTGRES_ADMIN_URL: postgresql+psycopg://postgres:ci-only@localhost:5432/studio
-      - run: node --check web/app.js && node --check web/auth.js && node --check web/docs.js
+      - run: node --check web/app.js && node --check web/workbench.js && node --check web/auth.js && node --check web/docs.js
       - run: docker build -t ontology-studio:ci .

@@ -23,6 +23,14 @@ uvicorn studio.api:app --host 127.0.0.1 --port 8000
 
 Development defaults to SQLite and an embedded worker. Do not expose this mode to a network. Open `/docs` for the interactive REST explorer and `/openapi.json` for the API contract.
 
+## New mapping and evaluation workbench
+
+Open **Mapping workbench** to upload JSON or XML, test paths and preview coverage before publishing. **Processing dashboard**, **Lineage graph**, **Model evaluation** and **Acceptance tests** expose the workflow and evidence.
+
+![Mapping and evaluation workflow](docs/workbench.svg)
+
+Start with the [step-by-step walkthrough](docs/workbench.md) and [workflow diagram](docs/workflow.mmd). Mapping supports a restricted path syntax. Model evaluation requires independent labels for meaningful real-world performance estimates.
+
 ## Product capabilities
 
 - **Ontology explorer** registers types and relationships, maps source fields and exports OWL, RDF and SHACL in Turtle.
@@ -99,6 +107,7 @@ AI drafting and answers are disabled until `LLM_BASE_URL` and `LLM_MODEL` are co
 ```bash
 python -m unittest discover -s tests -v
 node --check web/app.js
+node --check web/workbench.js
 node --check web/auth.js
 node --check web/docs.js
 ```

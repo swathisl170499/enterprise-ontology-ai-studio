@@ -171,3 +171,31 @@ def audit_page(offset,limit):
         return [dict(r) for r in c.execute(select(db.audit.c.id,db.audit.c.actor,db.audit.c.action,
             db.audit.c.resource,db.audit.c.created).where(scope(db.audit)).order_by(db.audit.c.created.desc())
             .offset(offset).limit(limit)).mappings()]
+
+def publish_mapping(dataset, lineage):
+    with db.transaction() as c:
+        c.execute(insert(db.datasets).values(tenant_id=tenant(),id=dataset["id"],data=dump(dataset)))
+        c.execute(insert(db.mappings).values(tenant_id=tenant(),id=dataset["id"],data=dump(lineage)))
+        audit_event(c,"publish_mapping",dataset["id"])
+
+def save_evaluation(id, data):
+    with db.transaction() as c:
+        c.execute(insert(db.evaluations).values(tenant_id=tenant(),id=id,data=dump(data)))
+        audit_event(c,"evaluate_model",id)
+
+def read_record(table, id):
+    with db.transaction() as c:
+        value=c.execute(select(table.c.data).where(scope(table),table.c.id==id)).scalar_one_or_none()
+        return json.loads(value) if value else None
+
+def records(table):
+    with db.transaction() as c:
+        return [{"id":r.id,**json.loads(r.data)} for r in c.execute(
+            select(table.c.id,table.c.data).where(scope(table)).order_by(table.c.id))]
+
+def latest_for_dataset(dataset_id):
+    with db.transaction() as c:
+        row=c.execute(select(db.runs.c.id,db.runs.c.status,db.runs.c.created,db.runs.c.finished)
+            .where(scope(db.runs),db.runs.c.dataset_id==dataset_id)
+            .order_by(db.runs.c.created.desc()).limit(1)).mappings().first()
+        return dict(row) if row else None

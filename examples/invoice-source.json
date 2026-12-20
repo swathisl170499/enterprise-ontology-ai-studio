@@ -1,0 +1,7 @@
+{
+  "invoices": [
+    {"id":"SRC-001","label":"Facilities services","amount":1240,"order_variance":0.02,"duplicate_count":1},
+    {"id":"SRC-002","label":"Cloud hosting","amount":8460,"order_variance":0.14,"duplicate_count":2},
+    {"id":"SRC-003","label":"Travel services","amount":920,"order_variance":0.01,"duplicate_count":1}
+  ]
+}

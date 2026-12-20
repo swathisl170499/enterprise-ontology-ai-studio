@@ -1,0 +1,12 @@
+flowchart TD
+  S["JSON or XML source"] --> M["Mapping workbench"]
+  M --> V["Validation preview"]
+  V -->|Invalid| M
+  V -->|Valid| P["Publish dataset and lineage"]
+  P --> G["Ontology graph"]
+  P --> R["Scenario run"]
+  R --> F["Findings and review"]
+  F --> E["Independent label evaluation"]
+  P --> D["Processing dashboard"]
+  R --> D
+  F --> D

@@ -26,7 +26,7 @@ def matches(value, op, threshold):
     return {"gt":lambda: value > threshold, "gte":lambda: value >= threshold,
             "eq":lambda: value == threshold, "lt":lambda: value < threshold}[op]()
 
-def execute(scenario, dataset, schema=None):
+def execute(scenario, dataset, schema=None, include_scores=False):
     validate_scenario(scenario,schema)
     by_id = validate_dataset(dataset.entities, dataset.relations,schema)
     records = [e for e in dataset.entities if e.type == scenario.entity_type]
@@ -52,15 +52,20 @@ def execute(scenario, dataset, schema=None):
     for edge in dataset.relations:
         neighbors.setdefault(edge.source, []).append({"relation":edge.relation,"entity_id":edge.target,
                                                        "label":by_id[edge.target].label})
-    findings = []
+    findings, scored = [], []
     for entity, score in zip(records, scores):
         hits = [{"description":r.description,"field":r.field,"actual":entity.attributes[r.field],
                  "operator":r.operator,"threshold":r.threshold} for r in scenario.rules
                 if matches(entity.attributes[r.field],r.operator,r.threshold)]
+        if include_scores:
+            scored.append({"entity_id":entity.id,"anomaly_score":-float(score),
+                           "model_flag":bool(score < 0),"rule_flag":bool(hits)})
         if hits or score < 0:
             findings.append({"entity_id":entity.id, "label":entity.label, "type":entity.type,
                 "attributes":entity.attributes, "rules":hits, "model_score":round(float(score),5),
                 "model_flag":bool(score < 0), "neighbors":neighbors.get(entity.id,[]),
                 "priority":"High" if hits else "Review"})
     findings.sort(key=lambda f:(f["priority"] != "High", f["model_score"]))
-    return {"scanned":len(records),"findings":findings,"model_version":model_version}
+    result = {"scanned":len(records),"findings":findings,"model_version":model_version}
+    if include_scores: result["scores"] = scored
+    return result

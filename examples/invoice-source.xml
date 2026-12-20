@@ -1,0 +1,4 @@
+<Invoices>
+  <Invoice id="XML-001"><Label>Facilities services</Label><Amount>1240</Amount><OrderVariance>0.02</OrderVariance><DuplicateCount>1</DuplicateCount></Invoice>
+  <Invoice id="XML-002"><Label>Cloud hosting</Label><Amount>8460</Amount><OrderVariance>0.14</OrderVariance><DuplicateCount>2</DuplicateCount></Invoice>
+</Invoices>

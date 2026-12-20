@@ -34,8 +34,10 @@ jobs=Table("studio_jobs",metadata,Column("id",String(100),primary_key=True),Colu
     Column("lease_until",Float),Column("available_at",Float,nullable=False,default=0),Column("token",String(64)),Column("attempts",Integer,nullable=False))
 Index("ix_studio_jobs_queue",jobs.c.status,jobs.c.created)
 versions=Table("studio_schema_versions",metadata,Column("version",Integer,primary_key=True))
-TENANT_TABLES=(datasets,scenarios,entries,documents,runs,reviews,audit)
-SCHEMA_VERSION=2
+mappings=scoped("studio_mappings",Column("data",Text,nullable=False))
+evaluations=scoped("studio_evaluations",Column("data",Text,nullable=False))
+TENANT_TABLES=(datasets,scenarios,entries,documents,runs,reviews,audit,mappings,evaluations)
+SCHEMA_VERSION=3
 
 @lru_cache(maxsize=4)
 def engine_for(url):

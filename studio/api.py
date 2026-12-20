@@ -222,3 +222,66 @@ async def answer_documents(body: KnowledgeQuery):
         return await asyncio.to_thread(knowledge.answer,body.query,body.limit)
     except (httpx.HTTPError,KeyError,IndexError,TypeError,RuntimeError):
         raise HTTPException(502,"Model service unavailable or invalid response")
+
+from . import mapping, evaluation
+
+@app.post("/api/v1/mapping/preview")
+async def mapping_preview(body: mapping.MappingSpec):
+    report,_=await asyncio.to_thread(mapping.preview,body)
+    return report
+
+@app.post("/api/v1/mapping/publish",status_code=201)
+async def mapping_publish(body: mapping.PublishRequest):
+    return await asyncio.to_thread(mapping.publish,body)
+
+@app.get("/api/v1/mapping/lineage/{dataset_id}")
+async def mapping_lineage(dataset_id: str):
+    value=await asyncio.to_thread(store.read_record,database.mappings,dataset_id)
+    if value is None: raise KeyError("No mapping lineage recorded for this dataset")
+    return value
+
+@app.post("/api/v1/model-evaluations",status_code=201)
+async def evaluate_model(body: evaluation.EvaluationRequest):
+    return await asyncio.to_thread(evaluation.evaluate,body)
+
+@app.get("/api/v1/model-evaluations")
+async def model_evaluations():
+    return await asyncio.to_thread(store.records,database.evaluations)
+
+@app.post("/api/v1/mapping/suggestions")
+async def mapping_suggestions(body: mapping.MappingSpec):
+    return await asyncio.to_thread(mapping.suggest,body)
+
+@app.post("/api/v1/mapping/sheet")
+async def mapping_sheet(body: mapping.MappingSheet):
+    return await asyncio.to_thread(mapping.read_sheet,body)
+
+from . import checks
+
+@app.post("/api/v1/acceptance-checks")
+async def acceptance_checks():
+    return await asyncio.to_thread(checks.run)
+
+def pipeline_status(dataset_id):
+    dataset=service.get_dataset(dataset_id)
+    lineage=store.read_record(database.mappings,dataset_id)
+    latest=store.latest_for_dataset(dataset_id)
+    run=store.run(latest["id"]) if latest else None
+    result=run["result"] if run else None
+    return {"dataset_id":dataset_id,"entities":len(dataset.entities),"relations":len(dataset.relations),
+        "mapping":lineage,"latest_run":latest,"scanned":result["scanned"] if result else None,
+        "findings":len(result["findings"]) if result else None,
+        "review_events":len(run["reviews"]) if run else 0,
+        "model_version":result["model_version"] if result else None}
+
+@app.get("/api/v1/pipeline/{dataset_id}")
+async def pipeline(dataset_id: str):
+    return await asyncio.to_thread(pipeline_status,dataset_id)
+
+@app.post("/api/v1/mapping/ai-suggestions")
+async def mapping_ai_suggestions(body: mapping.MappingSpec):
+    if not proposals.enabled(): raise HTTPException(503,"Model is not configured")
+    try:
+        return await asyncio.to_thread(mapping.ai_suggest,body)
+    except (httpx.HTTPError,KeyError,IndexError,TypeError,RuntimeError):
+        raise HTTPException(502,"Model service unavailable or invalid response")

@@ -1,0 +1,6 @@
+target,path
+id,$.id
+label,$.label
+amount,$.amount
+order_variance,$.order_variance
+duplicate_count,$.duplicate_count

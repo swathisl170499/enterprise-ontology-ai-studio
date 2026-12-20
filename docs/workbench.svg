@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="890" height="330" viewBox="0 0 890 330" role="img" aria-label="Mapping and evaluation workflow">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#62559c"/></marker></defs>
+<rect width="890" height="330" rx="16" fill="#f5f4fb"/>
+<text x="25" y="39" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#29263f">Mapping and evaluation workflow</text>
+<path d="M205 115L245 115" stroke="#62559c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M425 115L465 115" stroke="#62559c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M645 115L685 115" stroke="#62559c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M775 145L775 220" stroke="#62559c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M685 250L645 250" stroke="#62559c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M465 250L425 250" stroke="#62559c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M245 250L205 250" stroke="#62559c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="25" y="85" width="180" height="60" rx="10" fill="#fff" stroke="#bcb4e0"/><text x="115" y="121" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#29263f">Source document</text>
+<rect x="245" y="85" width="180" height="60" rx="10" fill="#fff" stroke="#bcb4e0"/><text x="335" y="121" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#29263f">Mapping workbench</text>
+<rect x="465" y="85" width="180" height="60" rx="10" fill="#fff" stroke="#bcb4e0"/><text x="555" y="121" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#29263f">Validation preview</text>
+<rect x="685" y="85" width="180" height="60" rx="10" fill="#fff" stroke="#bcb4e0"/><text x="775" y="121" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#29263f">Published dataset</text>
+<rect x="685" y="220" width="180" height="60" rx="10" fill="#fff" stroke="#bcb4e0"/><text x="775" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#29263f">Ontology graph</text>
+<rect x="465" y="220" width="180" height="60" rx="10" fill="#fff" stroke="#bcb4e0"/><text x="555" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#29263f">Scenario run</text>
+<rect x="245" y="220" width="180" height="60" rx="10" fill="#fff" stroke="#bcb4e0"/><text x="335" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#29263f">Findings &amp; review</text>
+<rect x="25" y="220" width="180" height="60" rx="10" fill="#fff" stroke="#bcb4e0"/><text x="115" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#29263f">Label evaluation</text>
+<text x="25" y="310" font-family="system-ui,sans-serif" font-size="13" fill="#625b78">Invalid mappings return to the workbench for correction.</text></svg>

@@ -1,11 +1,12 @@
 import {initAuth,accessToken} from './auth.js';
+import {workbench} from './workbench.js';
 const main = document.querySelector('#main');
 const state = {view:'overview', scenarios:[], datasets:[], ontology:{types:{},relations:{}},
   dataset:'marsh-synthetic', scenario:'claims-review', overview:null, graph:null, latest:null, capabilities:null,
   type:'Claim', focus:null, run:null, offset:0};
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const names = {overview:'Overview',ontology:'Ontology explorer',scenarios:'Scenario studio',runs:'Run history',knowledge:'Knowledge library',detail:'Run details'};
+const names = {pipeline:'Processing dashboard',mapping:'Mapping workbench',lineage:'Lineage graph',evaluation:'Model evaluation',checks:'Acceptance tests',overview:'Overview',ontology:'Ontology explorer',scenarios:'Scenario studio',runs:'Run history',knowledge:'Knowledge library',detail:'Run details'};
 let toastTimer;
 function toast(message) {
   const el=document.querySelector('#toast');el.textContent=message;el.classList.add('visible');
@@ -199,7 +200,8 @@ async function render() {
     return;
   }
   let html;
-  if(view==='overview')html=overview();
+  if(workbench.views.includes(view))html=await workbench.render(view,{state,api,post,esc,head,stat,pill});
+  else if(view==='overview')html=overview();
   else if(view==='ontology')html=await explorer();
   else if(view==='scenarios')html=scenarios();
   else if(view==='runs')html=await runs();
@@ -207,6 +209,7 @@ async function render() {
   else html=runDetail();
   if(state.view===view){
     main.innerHTML=html;
+    if(workbench.views.includes(view))workbench.bind(view,{state,api,post,esc,toast,fail,refresh,navigate,render});
     const search=main.querySelector('#knowledge-search'), add=main.querySelector('#knowledge-add');
     if(search)search.onsubmit=async e=>{
       e.preventDefault();try{

@@ -10,7 +10,7 @@ def grant_runtime_role(role):
         if conn.dialect.name!="postgresql": raise RuntimeError("PostgreSQL required for grants")
         conn.exec_driver_sql(f'GRANT USAGE ON SCHEMA public TO "{role}"')
         for table in db.TENANT_TABLES:
-            privileges="SELECT, INSERT" if table in (db.audit,db.reviews,db.datasets,db.scenarios,db.entries,db.documents) else "SELECT, INSERT, UPDATE"
+            privileges="SELECT, INSERT" if table in (db.audit,db.reviews,db.datasets,db.scenarios,db.entries,db.documents,db.mappings,db.evaluations) else "SELECT, INSERT, UPDATE"
             conn.exec_driver_sql(f'GRANT {privileges} ON TABLE {table.name} TO "{role}"')
         conn.exec_driver_sql(f'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE studio_jobs TO "{role}"')
         conn.exec_driver_sql(f'GRANT SELECT ON TABLE studio_schema_versions TO "{role}"')
